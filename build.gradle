@@ -234,6 +234,7 @@ def versions = [
 ext['log4j2.version'] = '2.26.1'
 ext['snakeyaml.version'] = '2.4'
 ext['commons-lang3.version'] = '3.21.0'
+ext['flyway.version'] = '13.12.2'
 
 // before committing a change, make sure task still works
 dependencyUpdates {
@@ -310,7 +311,7 @@ dependencies {
   implementation group: 'org.dom4j', name: 'dom4j', version: '2.2.0'
   implementation group: 'org.hibernate.orm', name: 'hibernate-envers'
   implementation group: 'org.springframework.boot', name: 'spring-boot-starter-flyway'
-  implementation group: 'org.flywaydb', name: 'flyway-database-postgresql', version: '13.12.2'
+  implementation group: 'org.flywaydb', name: 'flyway-database-postgresql'
   implementation group: 'org.projectlombok', name: 'lombok', version: versions.lombok
   implementation group: 'xerces', name: 'xercesImpl', version: '2.12.2'
 
