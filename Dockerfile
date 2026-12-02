@@ -6,7 +6,7 @@ FROM eclipse-temurin${PLATFORM}:25 as builder
 
 ARG JAR_FILE=build/libs/cpo-case-payment-orders-api.jar
 COPY ${JAR_FILE} application.jar
-RUN java -Djarmode=layertools -jar application.jar extract
+RUN java -Djarmode=tools -jar application.jar extract --layers --launcher --destination .
 
 FROM hmctsprod.azurecr.io/base/java${PLATFORM}:25-distroless
 USER hmcts
