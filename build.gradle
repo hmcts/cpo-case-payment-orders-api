@@ -132,6 +132,17 @@ task integration(type: Test) {
   failFast = true
 }
 
+def beftaRuntimeTest = tasks.register('beftaRuntimeTest', Test) {
+  description = 'Checks the BEFTA runtime without external services'
+  group = 'Verification'
+  testClassesDirs = sourceSets.functionalTest.output.classesDirs
+  classpath = sourceSets.functionalTest.runtimeClasspath
+  include '**/BeftaRuntimeTest.class'
+}
+tasks.named('check') {
+  dependsOn beftaRuntimeTest
+}
+
 task smoke(type: BeftaTest, description: 'Runs the smoke tests.', group: 'Verification') {
 
   testClassesDirs = sourceSets.functionalTest.output.classesDirs
@@ -235,6 +246,8 @@ ext['log4j2.version'] = '2.26.1'
 ext['snakeyaml.version'] = '2.4'
 ext['commons-lang3.version'] = '3.21.0'
 ext['flyway.version'] = '13.13.0'
+// BEFTA uses REST Assured 5, which requires the Groovy 4 runtime.
+ext['groovy.version'] = '4.0.33'
 
 // before committing a change, make sure task still works
 dependencyUpdates {
@@ -324,7 +337,6 @@ dependencies {
 
 
   testImplementation libraries.junit5
-  testImplementation group: 'org.apache.groovy', name: 'groovy', version: '6.0.1'
   testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-webmvc-test'
   testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-security-oauth2-resource-server-test'
   testImplementation group: 'com.google.guava', name: 'guava', version: '33.7.2-jre' // Needed for BEFTA
