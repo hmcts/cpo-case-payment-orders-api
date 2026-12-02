@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @Getter
@@ -52,7 +53,7 @@ public class CasePaymentOrderEntity {
     @PrePersist
     void initializeCreatedTimestamp() {
         if (createdTimestamp == null) {
-            createdTimestamp = LocalDateTime.now();
+            createdTimestamp = LocalDateTime.now(ZoneOffset.UTC);
         }
     }
 
