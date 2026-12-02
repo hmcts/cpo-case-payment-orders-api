@@ -234,7 +234,7 @@ def versions = [
 ext['log4j2.version'] = '2.26.1'
 ext['snakeyaml.version'] = '2.4'
 ext['commons-lang3.version'] = '3.21.0'
-ext['flyway.version'] = '13.12.2'
+ext['flyway.version'] = '13.13.0'
 
 // before committing a change, make sure task still works
 dependencyUpdates {
