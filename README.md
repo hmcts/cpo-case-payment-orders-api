@@ -88,6 +88,41 @@ docker image rm <image-id>
 
 There is no need to remove postgres and java or similar core images.
 
+### Persistent local database
+
+Compose intentionally stays on PostgreSQL 18. `PGDATA` explicitly matches the
+existing named-volume mount at `/var/lib/postgresql/data`; PostgreSQL 18's newer
+default directory layout must not silently move this project's data elsewhere.
+Before reusing an existing installation, verify its database version and actual
+data volume. A cluster from another major version, or data stored in a previous
+anonymous volume, needs a separate backed-up migration. Do not delete volumes or
+change their mount locations as an upgrade procedure. Renovate caps this image
+below PostgreSQL 19 until that migration is reviewed.
+
+### Verify the packaged Java 25 application
+
+Unit and integration tests use the Java 21 toolchain. To test the final Dockerfile
+on both production architectures, first build the jar, then run:
+
+```bash
+./gradlew bootJar
+python3 scripts/verify_container_images.py --acr-login --compose-volume --output /tmp/cpo-image-check
+```
+
+This requires Docker with BuildKit, Python 3, OpenSSL and an existing Azure CLI
+sign-in with permission to pull the HMCTS base image. Omit `--acr-login` if Docker
+is already authenticated. `--platform linux/arm64` or `--platform linux/amd64`
+selects one architecture; by default both are checked, using emulation if needed.
+
+The script boots each actual application image against disposable PostgreSQL 15,
+checks health and authenticated CRUD, and checks UTC timestamps while the JVM
+uses Honolulu time. JWT signatures are verified with generated test keys; local
+IDAM and S2S fixtures exercise the real client without live HMCTS credentials.
+Synthetic telemetry is routed to the fixture. `--compose-volume` also verifies
+PostgreSQL 18 data survives replacement of its container using the same volume.
+Only uniquely named test resources are removed; existing databases and volumes
+are not used. Application logs and a JSON result summary are saved in `--output`.
+
 ## Developing
 
 ### Unit tests

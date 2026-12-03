@@ -310,7 +310,7 @@ dependencies {
   implementation group: 'org.springdoc', name: 'springdoc-openapi-starter-webmvc-ui', version: '3.2.1'
 
   // HMCTS dependencies
-  implementation group: 'com.github.hmcts', name: 'idam-java-client', version: '4.1.0-CCD-8220'
+  implementation group: 'com.github.hmcts', name: 'idam-java-client', version: '4.0.0'
   implementation group: 'com.github.hmcts', name: 'service-auth-provider-java-client', version: '6.1.2'
   implementation group: 'com.github.hmcts.java-logging', name: 'logging', version: versions.reformLogging
 

@@ -23,6 +23,8 @@ import uk.gov.hmcts.reform.cpo.service.mapper.CasePaymentOrderMapper;
 import uk.gov.hmcts.reform.cpo.validators.ValidationError;
 
 import jakarta.transaction.Transactional;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -70,7 +72,7 @@ public class CasePaymentOrdersServiceImpl implements CasePaymentOrdersService {
         var casePaymentOrderEntity = verifyCpoExists(updateCasePaymentOrderRequest.getUUID());
 
         mapper.mergeIntoEntity(casePaymentOrderEntity, updateCasePaymentOrderRequest, createdBy);
-        casePaymentOrderEntity.setCreatedTimestamp(java.time.LocalDateTime.now());
+        casePaymentOrderEntity.setCreatedTimestamp(LocalDateTime.now(ZoneOffset.UTC));
         casePaymentOrderEntity.setHistoryExists(true);
 
         CasePaymentOrderEntity updatedEntity = saveEntity(casePaymentOrderEntity);

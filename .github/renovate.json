@@ -10,6 +10,17 @@
   "platformAutomerge": false,
   "packageRules": [
     {
+      "description": "PostgreSQL major upgrades require a separate persisted-volume migration",
+      "matchPackageNames": ["postgres"],
+      "matchDatasources": ["docker"],
+      "allowedVersions": "<19"
+    },
+    {
+      "description": "Use published stable IDAM client releases rather than ticket or RC artifacts",
+      "matchPackageNames": ["com.github.hmcts:idam-java-client"],
+      "allowedVersions": "/^[0-9]+\\.[0-9]+\\.[0-9]+$/"
+    },
+    {
       "description": "Always update BEFTA dependencies to latest stable release",
       "matchManagers": ["gradle"],
       "matchDepNames": [
