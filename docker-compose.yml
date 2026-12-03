@@ -21,14 +21,13 @@ services:
       - cpo-db
 
   cpo-db:
-    # Major upgrades require a separate migration of existing database data.
-    image: postgres:18
+    # Match production; major upgrades require a separate data migration.
+    image: postgres:15.19
     restart: always
     environment:
       - POSTGRES_DB=${DB_NAME}
       - POSTGRES_USER=${DB_USERNAME}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
-      - PGDATA=/var/lib/postgresql/data # Retain the named volume's existing layout.
     ports:
       - 6968:5432
     volumes:

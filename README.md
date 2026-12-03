@@ -90,14 +90,19 @@ There is no need to remove postgres and java or similar core images.
 
 ### Persistent local database
 
-Compose intentionally stays on PostgreSQL 18. `PGDATA` explicitly matches the
-existing named-volume mount at `/var/lib/postgresql/data`; PostgreSQL 18's newer
-default directory layout must not silently move this project's data elsewhere.
-Before reusing an existing installation, verify its database version and actual
-data volume. A cluster from another major version, or data stored in a previous
-anonymous volume, needs a separate backed-up migration. Do not delete volumes or
-change their mount locations as an upgrade procedure. Renovate caps this image
-below PostgreSQL 19 until that migration is reviewed.
+Both local Compose definitions and Testcontainers use PostgreSQL 15.19 to match
+the deployed database version. Renovate allows updates within PostgreSQL 15;
+major upgrades require separate application and persisted-data migration checks.
+The named-volume mount remains `/var/lib/postgresql/data`, PostgreSQL 15's default.
+Volumes created by a different major version cannot be reused directly. Preserve
+them and arrange a compatible data migration before switching images; changing
+an image tag or deleting a volume is not a migration.
+
+The root Compose file runs CPO against AAT identity services. The older
+`cpo-docker/compose/cpo.yml` joins a local CCD network with its own CPO database.
+Current [ccd-docker](https://github.com/hmcts/ccd-docker/blob/master/compose/case-payment-orders.yml)
+instead uses its shared database, configured separately in that repository.
+Azure PostgreSQL is provisioned independently in `infrastructure/main.tf`.
 
 ### Verify the packaged Java 25 application
 
@@ -114,12 +119,12 @@ sign-in with permission to pull the HMCTS base image. Omit `--acr-login` if Dock
 is already authenticated. `--platform linux/arm64` or `--platform linux/amd64`
 selects one architecture; by default both are checked, using emulation if needed.
 
-The script boots each actual application image against disposable PostgreSQL 15,
+The script boots each actual application image against disposable PostgreSQL 15.19,
 checks health and authenticated CRUD, and checks UTC timestamps while the JVM
 uses Honolulu time. JWT signatures are verified with generated test keys; local
 IDAM and S2S fixtures exercise the real client without live HMCTS credentials.
 Synthetic telemetry is routed to the fixture. `--compose-volume` also verifies
-PostgreSQL 18 data survives replacement of its container using the same volume.
+PostgreSQL 15.19 data survives replacement of its container using the same volume.
 Only uniquely named test resources are removed; existing databases and volumes
 are not used. Application logs and a JSON result summary are saved in `--output`.
 

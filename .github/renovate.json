@@ -10,10 +10,10 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "PostgreSQL major upgrades require a separate persisted-volume migration",
+      "description": "Match production PostgreSQL major version 15 while allowing patch updates",
       "matchPackageNames": ["postgres"],
       "matchDatasources": ["docker"],
-      "allowedVersions": "<19"
+      "allowedVersions": "<16"
     },
     {
       "description": "Use published stable IDAM client releases rather than ticket or RC artifacts",

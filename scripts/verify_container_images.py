@@ -104,7 +104,7 @@ def main():
     parser.add_argument("--serve-identity", metavar="JWKS", help=argparse.SUPPRESS)
     parser.add_argument("--platform", action="append", choices=["linux/arm64", "linux/amd64"])
     parser.add_argument("--acr-login", action="store_true", help="Use existing Azure sign-in in a temporary Docker config")
-    parser.add_argument("--compose-volume", action="store_true", help="Also verify PostgreSQL 18 named-volume reuse")
+    parser.add_argument("--compose-volume", action="store_true", help="Also verify PostgreSQL 15.19 named-volume reuse")
     parser.add_argument("--output", type=Path, help="Directory for application logs and results")
     options = parser.parse_args()
     if options.serve_identity:
@@ -120,7 +120,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     resources, images = [], []
     docker = ["docker"]
-    results = {"postgresql": "15", "platforms": {}, "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest()}
+    results = {"postgresql": "15.19", "platforms": {}, "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest()}
 
     def command(*args, check=True, **kwargs):
         result = subprocess.run(docker + list(args), capture_output=True, text=True, **kwargs)
@@ -156,9 +156,9 @@ def main():
             db_env = ["--env", "POSTGRES_USER=smoke", "--env", "POSTGRES_DB=smoke",
                       "--env", "POSTGRES_PASSWORD=" + password]
             database = prefix + "-db"
-            container(database, "--network", network, "--network-alias", "db", *db_env, "postgres:15")
+            container(database, "--network", network, "--network-alias", "db", *db_env, "postgres:15.19")
             wait_for(lambda: "accepting connections" in command("exec", database, "pg_isready", "-h", "127.0.0.1", "-U", "smoke",
-                                                                "-d", "smoke", check=False), "PostgreSQL 15")
+                                                                "-d", "smoke", check=False), "PostgreSQL 15.19")
 
             key = root / "key.pem"
             subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048",
@@ -246,17 +246,17 @@ def main():
                     print(f"PASS {platform}: packaged application, migrations, health, authenticated CRUD, UTC timestamps", flush=True)
                 finally:
                     (output / (architecture + ".log")).write_text(command("logs", app, check=False))
-                    command("rm", "--force", app, check=False)
+                    command("rm", "--force", "--volumes", app, check=False)
                 (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 
             if options.compose_volume:
-                print("Checking PostgreSQL 18 named-volume reuse", flush=True)
+                print("Checking PostgreSQL 15.19 named-volume reuse", flush=True)
                 compose_env = {**os.environ, "DB_NAME": "smoke", "DB_USERNAME": "smoke", "DB_PASSWORD": password}
                 compose = json.loads(command("compose", "-f", str(repo / "docker-compose.yml"), "config", "--format", "json",
                                              env=compose_env))["services"]["cpo-db"]
-                assert compose["image"] == "postgres:18", "A major database upgrade needs its own migration test"
+                assert compose["image"] == "postgres:15.19", "Qualify database version changes before updating this check"
                 mount = compose["volumes"][0]
-                assert mount["type"] == "volume" and mount["target"] == compose["environment"]["PGDATA"]
+                assert mount["type"] == "volume" and mount["target"] == "/var/lib/postgresql/data"
                 compose_args = [arg for item in compose["environment"].items() for arg in ("--env", "=".join(item))]
                 command("volume", "create", volume)
                 name = prefix + "-compose"
@@ -264,20 +264,20 @@ def main():
                     container(name, "--network", network, *compose_args,
                               "--mount", f"type=volume,src={volume},dst={mount['target']}", compose["image"])
                     wait_for(lambda: "accepting connections" in command("exec", name, "pg_isready", "-h", "127.0.0.1", "-U", "smoke",
-                                                                        "-d", "smoke", check=False), "PostgreSQL 18")
+                                                                        "-d", "smoke", check=False), "PostgreSQL 15.19")
                     if round_number == 1:
                         command("exec", name, "psql", "-U", "smoke", "-d", "smoke", "-v", "ON_ERROR_STOP=1", "-c",
                                 "CREATE TABLE preserved (id int); INSERT INTO preserved VALUES (42);")
                     else:
                         assert command("exec", name, "psql", "-U", "smoke", "-d", "smoke", "-Atc", "SELECT id FROM preserved") == "42"
-                    command("rm", "--force", name)
-                results["compose_postgres18_volume_reuse"] = "passed"
-                print("PASS PostgreSQL 18: data survives container replacement in the same named volume", flush=True)
+                    command("rm", "--force", "--volumes", name)
+                results["compose_postgres1519_volume_reuse"] = "passed"
+                print("PASS PostgreSQL 15.19: data survives container replacement in the same named volume", flush=True)
             (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
             print(f"Results and application logs: {output}", flush=True)
         finally:
             for name in reversed(resources):
-                command("rm", "--force", name, check=False)
+                command("rm", "--force", "--volumes", name, check=False)
             command("network", "rm", network, check=False)
             if options.compose_volume:
                 command("volume", "rm", volume, check=False)
