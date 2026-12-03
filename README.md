@@ -104,30 +104,6 @@ Current [ccd-docker](https://github.com/hmcts/ccd-docker/blob/master/compose/cas
 instead uses its shared database, configured separately in that repository.
 Azure PostgreSQL is provisioned independently in `infrastructure/main.tf`.
 
-### Verify the packaged Java 25 application
-
-Unit and integration tests use the Java 21 toolchain. To test the final Dockerfile
-on both production architectures, first build the jar, then run:
-
-```bash
-./gradlew bootJar
-python3 scripts/verify_container_images.py --acr-login --compose-volume --output /tmp/cpo-image-check
-```
-
-This requires Docker with BuildKit, Python 3, OpenSSL and an existing Azure CLI
-sign-in with permission to pull the HMCTS base image. Omit `--acr-login` if Docker
-is already authenticated. `--platform linux/arm64` or `--platform linux/amd64`
-selects one architecture; by default both are checked, using emulation if needed.
-
-The script boots each actual application image against disposable PostgreSQL 15.19,
-checks health and authenticated CRUD, and checks UTC timestamps while the JVM
-uses Honolulu time. JWT signatures are verified with generated test keys; local
-IDAM and S2S fixtures exercise the real client without live HMCTS credentials.
-Synthetic telemetry is routed to the fixture. `--compose-volume` also verifies
-PostgreSQL 15.19 data survives replacement of its container using the same volume.
-Only uniquely named test resources are removed; existing databases and volumes
-are not used. Application logs and a JSON result summary are saved in `--output`.
-
 ## Developing
 
 ### Unit tests
