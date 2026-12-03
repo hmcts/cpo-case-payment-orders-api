@@ -90,6 +90,14 @@ There is no need to remove postgres and java or similar core images.
 
 ### Persistent local database
 
+> [!IMPORTANT]
+> **PostgreSQL version alignment follow-up:** The root local database remains on
+> PostgreSQL 18, while `infrastructure/main.tf` declares `pgsql_version = "15"`.
+> Align the local image and Renovate's allowed PostgreSQL **major version** with
+> Terraform in separate work, continuing to allow maintenance updates within
+> that major. Include an explicit reset or compatible migration plan for existing
+> local data; do not apply the version change to an existing volume implicitly.
+
 The root `docker-compose.yml` retains PostgreSQL 18 and its existing volume
 configuration. Changing that database's major version, including a downgrade to
 15, requires a separate data migration. Preserve existing volumes; changing an
