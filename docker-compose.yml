@@ -21,8 +21,7 @@ services:
       - cpo-db
 
   cpo-db:
-    # Match production; major upgrades require a separate data migration.
-    image: postgres:15.19
+    image: postgres:18
     restart: always
     environment:
       - POSTGRES_DB=${DB_NAME}

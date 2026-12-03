@@ -90,13 +90,15 @@ There is no need to remove postgres and java or similar core images.
 
 ### Persistent local database
 
-Both local Compose definitions and Testcontainers use PostgreSQL 15.19 to match
-the deployed database version. Renovate allows updates within PostgreSQL 15;
-major upgrades require separate application and persisted-data migration checks.
-The named-volume mount remains `/var/lib/postgresql/data`, PostgreSQL 15's default.
-Volumes created by a different major version cannot be reused directly. Preserve
-them and arrange a compatible data migration before switching images; changing
-an image tag or deleting a volume is not a migration.
+The root `docker-compose.yml` retains PostgreSQL 18 and its existing volume
+configuration. Changing that database's major version, including a downgrade to
+15, requires a separate data migration. Preserve existing volumes; changing an
+image tag or deleting a volume is not a migration. Renovate keeps this file on
+major version 18 pending that work.
+
+The older `cpo-docker/compose/cpo.yml` and Testcontainers use PostgreSQL 15.19 to
+match the deployed database version. That Compose stack was already on major
+version 15. Its Renovate rule permits 15.x updates independently of the root stack.
 
 The root Compose file runs CPO against AAT identity services. The older
 `cpo-docker/compose/cpo.yml` joins a local CCD network with its own CPO database.

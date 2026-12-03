@@ -10,7 +10,15 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "Match production PostgreSQL major version 15 while allowing patch updates",
+      "description": "Keep the root PostgreSQL 18 volume on its existing major version pending a separate migration",
+      "matchFileNames": ["docker-compose.yml"],
+      "matchPackageNames": ["postgres"],
+      "matchDatasources": ["docker"],
+      "allowedVersions": "<19"
+    },
+    {
+      "description": "Keep the older CPO local stack on production PostgreSQL major version 15 while allowing patch updates",
+      "matchFileNames": ["cpo-docker/compose/cpo.yml"],
       "matchPackageNames": ["postgres"],
       "matchDatasources": ["docker"],
       "allowedVersions": "<16"
