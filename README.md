@@ -112,7 +112,7 @@ The root Compose file runs CPO against AAT identity services. The older
 `cpo-docker/compose/cpo.yml` joins a local CCD network with its own CPO database.
 Current [ccd-docker](https://github.com/hmcts/ccd-docker/blob/master/compose/case-payment-orders.yml)
 instead uses its shared database, configured separately in that repository.
-Azure PostgreSQL is provisioned independently in `infrastructure/main.tf`.
+Azure PostgreSQL is provisioned independently in `infrastructure/main.tf`
 
 ## Developing
 
