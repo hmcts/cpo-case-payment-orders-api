@@ -5,8 +5,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
@@ -93,12 +95,31 @@ class SecurityConfigurationTest {
         verify(jwtGrantedAuthoritiesConverter).convert(jwt);
     }
 
+    @Test
+    void shouldRejectUnauthenticatedRequests() throws Exception {
+        mockMvc.perform(get("/test-secured"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/v3/api-docs", "/v3/api-docs/test", "/webjars/test.js", "/swagger-ui/index.html"})
+    void shouldAllowDocumentationWithoutAuthentication(String path) throws Exception {
+        mockMvc.perform(get(path))
+            .andExpect(status().isOk())
+            .andExpect(content().string("documentation"));
+    }
+
     @RestController
     public static class TestController {
 
         @GetMapping("/test-secured")
         String secured() {
             return "authenticated";
+        }
+
+        @GetMapping({"/v3/api-docs", "/v3/api-docs/test", "/webjars/test.js", "/swagger-ui/index.html"})
+        String documentation() {
+            return "documentation";
         }
     }
 

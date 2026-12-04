@@ -10,6 +10,25 @@
   "platformAutomerge": false,
   "packageRules": [
     {
+      "description": "Keep the root PostgreSQL 18 volume on its existing major version pending a separate migration",
+      "matchFileNames": ["docker-compose.yml"],
+      "matchPackageNames": ["postgres"],
+      "matchDatasources": ["docker"],
+      "allowedVersions": "<19"
+    },
+    {
+      "description": "Keep the older CPO local stack on production PostgreSQL major version 15 while allowing patch updates",
+      "matchFileNames": ["cpo-docker/compose/cpo.yml"],
+      "matchPackageNames": ["postgres"],
+      "matchDatasources": ["docker"],
+      "allowedVersions": "<16"
+    },
+    {
+      "description": "Use published stable IDAM client releases rather than ticket or RC artifacts",
+      "matchPackageNames": ["com.github.hmcts:idam-java-client"],
+      "allowedVersions": "/^[0-9]+\\.[0-9]+\\.[0-9]+$/"
+    },
+    {
       "description": "Always update BEFTA dependencies to latest stable release",
       "matchManagers": ["gradle"],
       "matchDepNames": [

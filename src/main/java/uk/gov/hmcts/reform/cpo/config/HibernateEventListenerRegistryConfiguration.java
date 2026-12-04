@@ -19,7 +19,7 @@ public class HibernateEventListenerRegistryConfiguration {
     EntityManagerFactory entityManagerFactory;
 
     /**
-     * <p>Overrides the hibernate POST DELETE event listener, with an implementation that does nothing.</p>
+     * Overrides the hibernate POST DELETE event listener, with an implementation that does nothing.
      *
      * <p>This ensures Envers does not get triggered when entities are deleted, and so the audit table
      * is not updated with audit entries relating to entity deletion.</p>
