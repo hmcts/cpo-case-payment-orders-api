@@ -88,6 +88,32 @@ docker image rm <image-id>
 
 There is no need to remove postgres and java or similar core images.
 
+### Persistent local database
+
+> [!IMPORTANT]
+> **PostgreSQL version alignment follow-up:** The root local database remains on
+> PostgreSQL 18, while `infrastructure/main.tf` declares `pgsql_version = "15"`.
+> Align the local image and Renovate's allowed PostgreSQL **major version** with
+> Terraform in separate work, continuing to allow maintenance updates within
+> that major. Include an explicit reset or compatible migration plan for existing
+> local data; do not apply the version change to an existing volume implicitly.
+
+The root `docker-compose.yml` retains PostgreSQL 18 and its existing volume
+configuration. Changing that database's major version, including a downgrade to
+15, requires a separate data migration. Preserve existing volumes; changing an
+image tag or deleting a volume is not a migration. Renovate keeps this file on
+major version 18 pending that work.
+
+The older `cpo-docker/compose/cpo.yml` and Testcontainers use PostgreSQL 15.19 to
+match the deployed database version. That Compose stack was already on major
+version 15. Its Renovate rule permits 15.x updates independently of the root stack.
+
+The root Compose file runs CPO against AAT identity services. The older
+`cpo-docker/compose/cpo.yml` joins a local CCD network with its own CPO database.
+Current [ccd-docker](https://github.com/hmcts/ccd-docker/blob/master/compose/case-payment-orders.yml)
+instead uses its shared database, configured separately in that repository.
+Azure PostgreSQL is provisioned independently in `infrastructure/main.tf`
+
 ## Developing
 
 ### Unit tests
